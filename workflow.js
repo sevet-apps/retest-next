@@ -1,7 +1,7 @@
 import {findFixture, candidates, docs} from './data/fixtures.js'
 import {sources} from './data/sources.js'
 
-export const taskKey = 'retest.tasks.v1'
+export const taskKey = 'retest.next.tasks.v1'
 
 export function compare(id, sample) {
   const found = candidates.find(row => row.sample === sample)
@@ -50,10 +50,21 @@ export function updateTask(storage,id,action,sample) {
 }
 
 export function exportRecord(task) {
+  return exportRecords([task])
+}
+
+// Use one header, even when a staff member exports several completed tasks.
+// Reject the entire selection if any sample has not been confirmed.
+export function exportRecords(selection) {
+  if (!selection.length) throw Error('Confirm a matching sample before export.')
+  const rows = [['school','room','fixture_id','sample_date','sample_id','lead_ppb','stage','report','page','source','district_crosswalk','onsite_lab_id','lab_source','raw_ppb','final_district_status','location_precision','demo_created_utc','demo_confirmed_utc']]
+  for(const task of selection) appendFixture(rows,task)
+  return rows.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n')+'\r\n'
+}
+
+function appendFixture(rows,task) {
   if (!validTask(task) || !task.confirmed) throw Error('Confirm the matching sample before export.')
   const f = findFixture(task.fixture)
-  const rows = [['school','room','fixture_id','sample_date','sample_id','lead_ppb','stage','report','page','source','district_crosswalk','onsite_lab_id','lab_source','raw_ppb','final_district_status','location_precision','demo_created_utc','demo_confirmed_utc']]
   for (const t of f.tests) rows.push(['Longfellow Elementary, Pasco WA',f.name,f.id,t.date,t.sample,t.ppb,t.stage,docs[t.doc],t.page,
     sources[t.doc]+'#page='+t.page,sources.plan+'#page='+f.page,t.lab || '',t.lab ? sources.jan+'#page=5' : '',t.raw || t.ppb,f.finalStatus,'Room only on 2016 plan',new Date(task.created).toISOString(),new Date(task.confirmed).toISOString()])
-  return rows.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n')+'\r\n'
 }

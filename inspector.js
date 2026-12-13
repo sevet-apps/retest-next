@@ -13,10 +13,11 @@ function chart(tests) {
   const measure=tests.length===1?'Archived lead result':tests.length===3?'Lead at retest':'Lead after replacement'
   return `<div class="metric"><label>${measure}</label>
     <strong>${esc(latest.ppb)} <small>ppb</small></strong><p>${shortDate(latest.date)}</p>
-    ${tests.length>1?`<div class="bars" aria-hidden="true">${tests.map((t,index)=>{
+    ${tests.length>1?`<div class="bars" role="group" aria-label="Inspect chart samples">${tests.map((t,index)=>{
       const h=t.ppb.startsWith('<')?3:Math.max(4,Math.round(Number(t.ppb)/max*52))
-      const color=index===0?'#90b3fe':(tests.length===3 && index===1 || tests.length===2 && Number(t.ppb)>5)?'#ff9850':'#1fa57a'
-      return `<span data-month="${['Jun','Oct','Jan'][index]}" style="--height:${h}px;--color:${color}">${esc(t.ppb)}</span>`
+      const label=shortDate(t.date)+' · '+t.ppb+' ppb'
+      return `<button type="button" class="chart-point${index>0&&!t.ppb.startsWith('<')&&Number(t.ppb)>5?' raised':''}" data-action="bar:${t.sample}" aria-label="Inspect ${esc(label)}" title="${esc(label)}" style="--height:${h}px">
+        <span data-month="${['Jun','Oct','Jan'][index]}">${esc(t.ppb)}</span></button>`
     }).join('')}</div>`:''}</div>`
 }
 
@@ -29,11 +30,13 @@ function choose(f) {
     <p>Jan 16, 2025 · ${pdf('jan',2,'PBS report, p. 2','inline')}</p>
     <p class="tip">${i('check',15)} Task saved in this browser</p>
     <p>Match the sample to ${f.name}. Try ${f.room===16?'Room 9':'Room 16'} first to see the ID check.</p>
-    <div class="choices">${options.map(({fixture,sample})=>{
+    <label class="sample-search">${i("search",16)}<input type="search" aria-label="Find a sample by room or ID" placeholder="Find by room or sample ID" autocomplete="off"></label>
+    <div class="choices">${options.map(({fixture,sample,ppb})=>{
       const owner=findFixture(fixture)
-      return `<div>${btn('attach:'+sample,`<div><b>${owner.name}</b><code>${sample}</code></div>${i('plus',18)}`,
-        'Attach '+owner.name+' sample '+sample,'choice')}<div class="error" role="alert"></div></div>`
+      return `<div>${btn('attach:'+sample,`<div><b>${owner.name}</b><code>${sample}</code><span class="sample-value">${esc(ppb)} ppb</span></div>${i('plus',18)}`,
+        'Attach '+owner.name+' sample '+sample+' · '+ppb+' ppb','choice')}<div class="error" role="alert"></div></div>`
     }).join('')}</div>
+    <div class="no-match" hidden><p role="status">No January samples match.</p>${btn('clear-sample','Clear search','','link')}</div>
     ${btn('record',i('time',16)+'View sample history','','link')}</div>`
 }
 
@@ -61,7 +64,7 @@ export function inspector(f,task,record=false) {
   const action=old||!f.needsTask?'':done?btn('export',i('download')+'Export record','','primary early'):
     task?btn('resume',i('tasks')+'Resume task','','primary early'):btn('create',i('plus')+'Create retest task','','primary early')
   const source=old?pdf('archive',5,'Figure 1 · PDF p. 5'):btn('evidence',i('doc',16)+'Longfellow Action Plan, p. '+f.page+i('right',14),'','link')
-  return `<div class="title"><span>${i('drop',17)} Drinking fountain</span>${btn('close-card',i('x',20),'Close fixture')}</div>
+  return `<div class="title"><span aria-live="polite" aria-atomic="true">${i('drop',17)} Drinking fountain</span>${btn('close-card',i('x',20),'Close fixture')}</div>
     <div class="hero"><h2 tabindex="-1" id="fixture-title" class="${f.name.length>9?'compact':''}">${f.name}</h2>
       ${btn('copy','<code>'+f.id+i('copy',14)+'</code>','Copy fixture ID '+f.id,'copy')}
       ${step?'':'<div class="mobile-reading">'+esc(rows.at(-1).ppb)+' ppb</div>'}<div class="status ${old?'neutral':returned?'good':''}">${i(old?'time':returned?'check':'alert',15)} ${label}</div>

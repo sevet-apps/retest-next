@@ -131,7 +131,7 @@ async function check(browser,width,height,deep) {
    await page.reload()
    await item('attach:WA-11001-2790-005DW').waitFor()
    await click('tasks')
-   assert.match(await text('dialog'),/Room 9 · LFES-028-CDF/)
+   assert.match(await page.locator('dialog .queue [data-action="point:LFES-028-CDF"]').getAttribute('aria-label'),/Room 9 · LFES-028-CDF/)
    await page.keyboard.press('Escape')
    await click('attach:WA-11001-2790-005DW')
    assert.match(await text('.choice[aria-invalid=true]+.error'),/LFES-041-CDF/)

@@ -13,12 +13,16 @@ export const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
 export const clamp=(n,min,max)=>Math.min(max,Math.max(min,n))
 export const dialog=$('dialog')
 let timer
+export function hideToast(){
+  clearTimeout(timer)
+  $('#toast').classList.remove('visible')
+}
 export function toast(message) {
   const box=$('#toast')
   box.textContent=message
   box.classList.add('visible')
   clearTimeout(timer)
-  timer=setTimeout(()=>box.classList.remove('visible'),3200)
+  timer=setTimeout(hideToast,3200)
 }
 export function modal(title,html,style='') {
   dialog.className=style

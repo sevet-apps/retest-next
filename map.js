@@ -23,8 +23,10 @@ const cityNames=[
 // Transportation & Hydro and the US DOT runway layer, with generalization.
 function basemap(ctx,paths,w,h,camera,ratio) {
   const {x,y,k}=camera
+  const night=document.documentElement.dataset.theme==='night'
+  const color=(day,evening)=>night?evening:day
   ctx.setTransform(ratio,0,0,ratio,0,0)
-  ctx.fillStyle='#e7eae8';ctx.fillRect(0,0,w,h)
+  ctx.fillStyle=color('#ebe9e4','#24272b');ctx.fillRect(0,0,w,h)
   ctx.save()
   ctx.translate(w/2+x,h/2+y);ctx.scale(k,k)
   ctx.lineCap=ctx.lineJoin='round'
@@ -32,25 +34,25 @@ function basemap(ctx,paths,w,h,camera,ratio) {
     if(width){ctx.strokeStyle=color;ctx.lineWidth=width/k;ctx.stroke(paths[name])}
     else {ctx.fillStyle=color;ctx.fill(paths[name],'evenodd')}
   }
-  ctx.fillStyle='#d5e6da'
+  ctx.fillStyle=color('#d8e6d9','#213c34')
   // Approximate open space washes, separate from the school layer.
   for(const [a,b,c,d] of [[-.1478,.2614,-.138,.253],[-.1424,.2853,-.137,.2744],[-.1137,.256,-.103,.249],[-.0948,.2401,-.093,.2354],[-.1114,.2314,-.1074,.2295],[-.144,.267,-.141,.2649],[-.0798,.2393,-.0758,.2362],[-.159,.2452,-.154,.2425],[-.263,.29,-.259,.283]]){
     const [u,v]=project([a-119,b+46]),[s,t]=project([c-119,d+46]);ctx.fillRect(u,v,s-u,t-v)
   }
   const scale=clamp(Math.pow(k/.075,.47),.75,2.4)
-  draw('water','#cfe6da',13*scale)
-  draw('water','#a9d8f6')
+  draw('water',color('#cfe6da','#204146'),13*scale)
+  draw('water',color('#b1d9e8','#174564'))
   
-  draw('runway','#b9c9cf',2*scale)
-  draw('runway','#b9c9cf')
-  draw('rail','#c3cdd0',1.8*scale)
-  ctx.setLineDash([2/k,4/k]);draw('rail','#f5fafc',.85*scale);ctx.setLineDash([])
-  draw('local','#fff',1.45*scale)
-  draw('street','#d0d5d9',5*scale)
-  draw('street','#fff',3.3*scale)
-  draw('ramp','#fffdf6',2*scale)
-  draw('highway','#d6c5a1',5.9*scale)
-  draw('highway','#fff3c9',4.4*scale)
+  draw('runway',color('#b9c9cf','#56606a'),2*scale)
+  draw('runway',color('#b9c9cf','#56606a'))
+  draw('rail',color('#c3cdd0','#474c50'),1.8*scale)
+  ctx.setLineDash([2/k,4/k]);draw('rail',color('#f5fafc','#999c9b'),.85*scale);ctx.setLineDash([])
+  draw('local',color('#fff','#424448'),1.45*scale)
+  draw('street',color('#d5d3cf','#282728'),5*scale)
+  draw('street',color('#fff','#67605a'),3.3*scale)
+  draw('ramp',color('#fffdf6','#716253'),2*scale)
+  draw('highway',color('#d6c5a1','#473a32'),5.9*scale)
+  draw('highway',color('#fff3c9','#ad8459'),4.4*scale)
   ctx.restore()
   ctx.textAlign='center';ctx.textBaseline='middle'
   for(const [name,lon,lat,size,angle] of cityNames){
@@ -62,9 +64,9 @@ function basemap(ctx,paths,w,h,camera,ratio) {
     const water=name.includes('River')
     ctx.font=(water?'italic 500 ':size>14?'680 ':'550 ')+size+'px Inter, Arial'
     ctx.letterSpacing=size>14?'2px':'.1px'
-    ctx.lineWidth=3.3;ctx.strokeStyle=water?'#bce3f9':'#f6f9faee'
+    ctx.lineWidth=3.3;ctx.strokeStyle=water?color('#bce3f9','#173654'):color('#f6f9faee','#262526ea')
     ctx.strokeText(name,0,0)
-    ctx.fillStyle=water?'#4487b8':'#657784';ctx.fillText(name,0,0);ctx.restore()
+    ctx.fillStyle=water?color('#396e90','#92cff1'):color('#605f5d','#d5d1c9');ctx.fillText(name,0,0);ctx.restore()
   }
 }
 function schoolLayer(featureCollection,directory) {
@@ -249,5 +251,5 @@ export async function openMap(main,explore,active) {
       $('#mode').textContent='· City data'
       paintSoon()
     }).catch(()=>{}).finally(()=>clearTimeout(timer))
-  return {dispose(){controller.abort();clearTimeout(timer);stop();cancelAnimationFrame(frame);resize.disconnect();main.onclick=null}}
+  return {redraw:draw,dispose(){controller.abort();clearTimeout(timer);stop();cancelAnimationFrame(frame);resize.disconnect();main.onclick=null}}
 }

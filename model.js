@@ -13,12 +13,20 @@ const palette = {
  hot:['#ffbd70','#de762b','#ff9748'],
  active:['#92e2c2','#36a585','#5dccaa'],
 }
+const dusk = {
+ wall:['#a29e96','#686867','#51545b'],ledge:['#858586','#43474d','#525465'],
+ blue:['#748398','#41526b','#37475a'], wood:['#dca366','#896044','#aa7347'],
+ desk:['#b8a494','#856d54','#76594b'], silver:['#989b9b','#6d727c','#545c66'],
+ glass:['#ffdf95','#cb8850','#ffd07c'],hot:['#ffbc5f','#fa6d23','#ffc06e'],
+ active:['#90f3c9','#189d76','#6ad9a9']
+}
 function path(c,points) {
  c.beginPath()
  points.forEach(([x,y],i)=>i ? c.lineTo(x,y):c.moveTo(x,y))
  c.closePath()
 }
 export function geometry(floor, selected, status) {
+ const night=document.documentElement.dataset.theme==='night'
  const {rooms,outline}=floorData(floor)
  const boxes=[],labels=[]
  const tile=document.createElement('canvas'), c=tile.getContext('2d')
@@ -29,7 +37,7 @@ export function geometry(floor, selected, status) {
  c.translate(-minX,-minY)
  const fill=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(x,y,w,h)}
  const box=(x,y,w,d,h,kind='wall',z=0)=>{
-   const box={x,y,w,d,h,style:palette[kind],z,kind}
+   const box={x,y,w,d,h,style:(night?dusk:palette)[kind],z,kind}
    if (!z) {
      fill(x+1.9,y+0.9,w+1,d+2,'#34537720')
      if (kind!=='wall' && kind!=='glass') {
@@ -62,7 +70,7 @@ export function geometry(floor, selected, status) {
    } else beam(-1,length+2,high,kind)
  }
  path(c,outline)
- c.fillStyle='#f8f6f1';c.fill()
+ c.fillStyle=night?'#86807a':'#f8f6f1';c.fill()
  c.save()
  c.clip()
  for(let x=minX;x<1410;x+=9) fill(x,70,.6,790,'#65768916')
@@ -74,12 +82,12 @@ export function geometry(floor, selected, status) {
    const w=X-x,h=Y-y, cx=x+w/2,cy=y+h/2
    const active=name===selected
    const kind=active?(status==='archive'?'blue':status==='needs'?'hot':'active'):'wall'
-   const roomColor=type==='court'?'#f1d8b8':type==='books'?'#e4ded5':type==='tables'?'#e3eceb':type==='class'?'#e1e9f1':'#d9e3ed'
-   fill(x,y,w,h,active?(kind==='blue'?'#bfd5ff':kind==='hot'?'#ffdab1':'#bfeedd'):roomColor)
+   const roomColor=night?({court:'#b27b51',books:'#746256',tables:'#575c5a',class:'#52545a'}[type]||'#58585a'):type==='court'?'#f1d8b8':type==='books'?'#e4ded5':type==='tables'?'#e3eceb':type==='class'?'#e1e9f1':'#d9e3ed'
+   fill(x,y,w,h,active?(kind==='blue'?(night?'#49647e':'#bfd5ff'):kind==='hot'?(night?'#fa9646':'#ffdab1'):(night?'#308263':'#bfeedd')):roomColor)
    c.save()
    c.beginPath();c.rect(x,y,w,h);c.clip()
-   const light=c.createLinearGradient(x,y,x+w,y+h)
-   light.addColorStop(0,'#42608228');light.addColorStop(.85,'#ffffff2e')
+   const light=night?c.createRadialGradient(cx,cy,1,cx,cy,Math.max(w,h)*.79):c.createLinearGradient(x,y,x+w,y+h)
+   light.addColorStop(0,night?(active?'#ffdf9077':'#ffc48941'):'#42608228');light.addColorStop(.85,night?'#1118258a':'#ffffff2e')
    fill(x,y,w,h,light)
    if(type==='court') {
      for(let i=0;i<w;i+=3.5)fill(x+i,y,1.05,h,'#b17f4b24')
@@ -142,11 +150,11 @@ export function geometry(floor, selected, status) {
    if(kind==='wall' && defs.some(([a,b,m,u,,gap,k])=>v===u && x===a && y===b && m===l && (k!=='wall'||(!door&&gap))))continue
    wall(x,y,l,v,e,door,kind)
  }
- return {tile,minX,minY,boxes,outline,labels}
+ return {night,tile,minX,minY,boxes,outline,labels}
 }
 
 export function paint(ctx, geo, view, width, height, density, padX=0, padY=0) {
- const {tile,minX,minY,boxes,outline,labels}=geo
+ const {night,tile,minX,minY,boxes,outline,labels}=geo
  const {angle,tilt,zoom,x,y}=view
  const A=Math.cos(angle),B=Math.sin(angle),C=Math.sin(tilt),D=Math.cos(tilt)
  const at=([u,v],z=0)=>[(u*A-v*B),(u*B+v*A)*C-z*D]
@@ -170,15 +178,15 @@ export function paint(ctx, geo, view, width, height, density, padX=0, padY=0) {
    if(edge){ctx.strokeStyle=edge;ctx.lineWidth=.62;ctx.stroke()}
  }
  ctx.save()
- ctx.shadowColor='#344e7160';ctx.shadowBlur=32*density;ctx.shadowOffsetY=20*density
- poly(coords.map(([a,b])=>[a,b+13*D]),'#7b90a6')
+ ctx.shadowColor=night?'#080709ce':'#344e7160';ctx.shadowBlur=32*density;ctx.shadowOffsetY=20*density
+ poly(coords.map(([a,b])=>[a,b+13*D]),night?'#37383f':'#7b90a6')
  ctx.shadowBlur=9*density;ctx.shadowOffsetY=4*density
- poly(coords.map(([a,b])=>[a,b+13*D]),'#7b90a6')
+ poly(coords.map(([a,b])=>[a,b+13*D]),night?'#37383f':'#7b90a6')
  ctx.restore()
  for(let i=0;i<coords.length;i++){
    const a=coords[i],b=coords[(i+1)%coords.length]
    if(b[0]>a[0]) continue
-   poly([a,b,[b[0],b[1]+13*D],[a[0],a[1]+13*D]],b[1]>a[1]?'#94a9c2':'#bbc8d6')
+   poly([a,b,[b[0],b[1]+13*D],[a[0],a[1]+13*D]],night?(b[1]>a[1]?'#333640':'#44474c'):b[1]>a[1]?'#94a9c2':'#bbc8d6')
  }
  ctx.save()
  ctx.transform(A,B*C,-B,A*C,0,0)
@@ -192,7 +200,7 @@ export function paint(ctx, geo, view, width, height, density, padX=0, padY=0) {
    if(Math.max(a[0],b[0],c[0],e[0])*k+offX < -padX || Math.min(a[0],b[0],c[0],e[0])*k+offX > width+padX*2)continue
    const face=(p,q,side)=>{
      const g=ctx.createLinearGradient(p[0],p[1],p[0],p[1]+h*D+.1)
-     g.addColorStop(0,s[side]);g.addColorStop(1,kind==='wall'?(side===1?'#bdcbd9':'#99acc2'):s[side])
+     g.addColorStop(0,s[side]);g.addColorStop(1,kind==='wall'&&night?(side===1?'#504f50':'#373b42'):kind==='wall'?(side===1?'#bdcbd9':'#99acc2'):s[side])
      poly([p,q,[q[0],q[1]+h*D],[p[0],p[1]+h*D]],g,'#52678021')
    }
    if(C<.99999){

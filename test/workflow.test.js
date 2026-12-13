@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {fixtures,room9,candidates,archive} from '../data/fixtures.js'
-import {compare,loadTasks,updateTask,exportRecord} from '../workflow.js'
+import {compare,loadTasks,updateTask,exportRecord,exportRecords} from '../workflow.js'
 
 const store = () => ({ getItem(){return this.value}, setItem(_,s){this.value=s} })
 test('Room 9 is not an alias for the 2016 point',()=>{
@@ -40,4 +40,20 @@ test('Each follow-up requires the right sample and a separate confirmation',()=>
   assert.equal(loadTasks(storage).length,4)
   updateTask(storage,room9.id,'reset')
   assert.equal(loadTasks(storage).length,3)
+})
+
+test('Combined CSV contains only confirmed records, with one header and original inequalities',()=>{
+  const storage=store()
+  assert.throws(()=>exportRecords([]))
+  for (const f of fixtures.filter(f=>f.needsTask)){
+    updateTask(storage,f.id,'create')
+    updateTask(storage,f.id,'attach',f.tests[2].sample)
+    assert.throws(()=>exportRecords(loadTasks(storage)))
+    updateTask(storage,f.id,'confirm',f.tests[2].sample)
+  }
+  const combined=exportRecords(loadTasks(storage))
+  assert.equal(combined.trim().split('\r\n').length,13)
+  assert.equal(combined.match(/"school"/g).length,1)
+  assert.equal(combined.match(/"<1.0"/g).length,4)
+  assert.equal(combined.match(/"<1"/g).length,4)
 })

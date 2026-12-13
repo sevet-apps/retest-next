@@ -4,7 +4,7 @@ import {icon as i} from './icons.js'
 
 function store(key,op,record) {
   return new Promise((resolve,reject)=>{
-    const req=indexedDB.open('retest-private-plans',1)
+    const req=indexedDB.open('retest-next-private-plans',1)
     req.onupgradeneeded=()=>req.result.createObjectStore('positions')
     req.onerror=()=>reject(req.error)
     req.onsuccess=()=>{

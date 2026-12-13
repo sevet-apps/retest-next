@@ -25,6 +25,7 @@ export class SchoolPlan {
   }
   dispose(){
     this.stop()
+    this.reveal?.cancel()
     cancelAnimationFrame(this.frame)
     this.resize.disconnect()
   }
@@ -32,16 +33,22 @@ export class SchoolPlan {
     cancelAnimationFrame(this.tween)
     this.target=null
   }
+  relight(){
+    this.g=geometry(this.floor,this.selected?.room,this.finish)
+    this.draw()
+  }
   paintSoon(){
     if(!this.frame)this.frame=requestAnimationFrame(()=>{this.frame=null;this.draw()})
   }
   render(floor,historic,selected,getStatus,motion='stay'){
     const swap=this.floor!==floor || this.historic!==historic
+    const direction=(floor>this.floor?1:-1)
     this.floor=floor
     this.historic=historic
     this.selected=selected
     this.points=(historic?archive:fixtures).filter(p=>p.floor===floor)
-    this.g=geometry(floor,selected?.room,selected?(historic?'archive':getStatus(selected)):'')
+    this.finish=selected?(historic?'archive':getStatus(selected)):''
+    this.g=geometry(floor,selected?.room,this.finish)
     const layer=$('.points',this.node)
     const labels=this.g.labels.filter(p=>!this.points.some(f=>f.room===p.name))
     layer.innerHTML=labels.map(p=>`<span aria-hidden="true" class="label">${p.name}</span>`).join('')+
@@ -60,7 +67,10 @@ export class SchoolPlan {
       this.view=home()
       this.pan=false
       this.showMode()
-      if(!reduced())this.world.animate([{opacity:.25,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:420,easing:'cubic-bezier(.16,.85,.25,1)'})
+      this.reveal?.cancel()
+      if(!reduced())this.reveal=this.world.animate(
+        [{opacity:.3,transform:'translateY('+(direction*20)+'px) scale(.978)'},{opacity:1,transform:'none'}],
+        {duration:395,easing:'cubic-bezier(.16,.85,.25,1)'})
     }
     this.draw()
     if(motion==='focus' && selected)this.focus(selected)
@@ -127,6 +137,9 @@ export class SchoolPlan {
   to(next,duration=550){
     this.stop()
     const start={...this.view}
+    // Avoid a long spin when returning home after multiple turns.
+    const delta=next.angle-start.angle
+    next={...next,angle:start.angle+Math.atan2(Math.sin(delta),Math.cos(delta))}
     if(reduced()){this.view=next;this.draw();return}
     const time=performance.now()
     const tick=now=>{
@@ -187,7 +200,8 @@ export class SchoolPlan {
     }
     const rotate=(dx,dy)=>{
       if(this.pan)return drag(dx,dy)
-      this.view.angle+=dx*.006
+      // Screen Y is positive towards the viewer. Keep the near edge with the drag.
+      this.view.angle-=dx*.005
       this.view.tilt=clamp(this.view.tilt+dy*.004,.39,Math.PI/2)
       this.paintSoon()
     }

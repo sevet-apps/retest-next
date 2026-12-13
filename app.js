@@ -2,9 +2,11 @@ import {logo,icon as i} from './icons.js'
 import {sources} from './data/sources.js'
 import {room9,fixtures,archive,findFixture} from './data/fixtures.js'
 import {inspector,locationDetail,evidence,testDetail} from './inspector.js'
-import {loadTasks,updateTask,compare,exportRecord,taskKey} from './workflow.js'
-import {$,$$,btn,link,pdf,modal,dialog,esc,moveFocus,narrow,toast,reduced} from './ui.js'
+import {loadTasks,updateTask,compare,exportRecord,exportRecords,taskKey} from './workflow.js'
+import {$,$$,btn,link,pdf,modal,dialog,esc,moveFocus,narrow,toast,hideToast,reduced} from './ui.js'
 import {SchoolPlan} from './plan.js'
+import {showQueue} from './tasks.js'
+import {bindAppearance,segment,markSegment} from './motion.js'
 
 const main=$('main')
 let focusAfterMap=false
@@ -13,16 +15,28 @@ const taskFor=fixture=>tasks.find(t=>t.fixture===fixture?.id)
 const status=fixture=>fixture.needsTask&&!taskFor(fixture)?.confirmed?'needs':'ok'
 const list=()=> (historic?archive:fixtures).filter(x=>x.floor===floor)
 const remember=()=>{
-  try{localStorage.setItem('retest.last',f?.id||room9.id)}catch{}
+  try{localStorage.setItem('retest.next.last',f?.id||room9.id)}catch{}
 }
 try{
   tasks=loadTasks(localStorage)
-  f=findFixture(localStorage.getItem('retest.last'))||room9
+  f=findFixture(localStorage.getItem('retest.next.last'))||room9
   floor=f.floor;historic=!!f.historic
 }catch{toast('Storage unavailable. Allow site storage to save tasks.')}
 $('header').innerHTML=`<a href="#plan" class="brand" aria-label="Retest home"><strong>${logo}Retest</strong></a>
 <nav aria-label="Main">${['School map','3D plan','Tasks','Sources'].map((t,j)=>btn(['map','plan','tasks','sources'][j],i(['map','cube','tasks','folder'][j])+t+(j===2?'<span id="badge" hidden></span>':''))).join('')}</nav>
-<button class="edge" data-action="about"></button>${btn('guide',i('help',21),'Demo guide','help')}`
+<button class="edge" data-action="about"></button>
+  ${btn('theme',i('moon',19).replace('class="icon"','class="icon moon"')+i('sun',20).replace('class="icon"','class="icon sun"'),'Night mode','header-action')}${btn('guide',i('help',21),'Demo guide','help')}`
+
+bindAppearance(()=>{plan?.relight();map?.redraw()})
+// Keep the focus sequence aligned with the two-row header on phones.
+const mobileHeader=matchMedia('(max-width:800px)')
+function orderHeader(){
+  const nav=$('header nav')
+  if(mobileHeader.matches)$('header').append(nav)
+  else $('.brand').after(nav)
+}
+mobileHeader.addEventListener('change',orderHeader)
+orderHeader()
 
 function header(){
   const scope=view==='map'?'Pasco, WA':historic?'Nov 2016':taskFor(f)?'Jan 2025':'Oct 2024'
@@ -31,6 +45,9 @@ function header(){
   const open=tasks.filter(t=>!t.confirmed).length
   $('#badge').hidden=!open
   $('#badge').textContent=open
+  const queue=$('[data-action="tasks"]')
+  queue.ariaLabel=open?'Tasks · '+open+' in progress':'Tasks'
+  queue.title=queue.ariaLabel
   const skip=$('#skip')
   skip.textContent=view==='map'?'Skip to school search':f?'Skip to fixture':'Skip to fountain list'
   for(const button of $$('nav button')){
@@ -49,15 +66,16 @@ function school() {
       <div class="switch" role="group" aria-label="Floor">${btn('floor:1','Floor 1')}${btn('floor:2','Floor 2')}</div>
       ${btn('layers',i('layers')+'Layers'+i('down',15),'','more')}
     </div>
+    ${btn('directory',i('list',16)+'Fountains','List fountains on this floor','directory')}
     <div class="world" tabindex="0" role="group"><canvas aria-hidden="true"></canvas><div class="points"></div></div>
     <div class="toolbar" role="group" aria-label="Plan camera">
       ${[['mode','orbit','Switch to panning'],['minus','minus','Zoom out'],['plus','plus','Zoom in'],['top','layers','Toggle overhead view'],['reset','reset','Reset camera']].map(([key,name,label])=>btn('camera:'+key,i(name,20),label)).join('')}
     </div>
     <div class="legend"></div>
-    ${btn('directory',i('list',16)+'Fountains','List fountains on this floor','directory')}
     <div class="touch-hint">Drag to rotate · Pinch to zoom · Two fingers to pan</div><div class="hint">${i('mouse',14)} Drag to rotate <b>·</b> Shift + drag to pan <b>·</b> Scroll to zoom</div>
   </section><aside aria-label="Fixture details"></aside>`
   card=$('aside')
+  segment($('.school .switch'))
   plan=new SchoolPlan($('section'),select)
   refresh('home')
 }
@@ -65,11 +83,7 @@ function refresh(camera='stay',focus=false){
   header()
   if(!plan)return
   document.title=(f?f.name+' · ':'')+'Longfellow Elementary · Retest'
-  $$('.switch button').forEach((b,index)=>{
-    const on=floor===index+1
-    b.classList.toggle('on',on)
-    b.setAttribute('aria-pressed',String(on))
-  })
+  markSegment($('.school .switch'),floor-1)
   $('.legend').innerHTML=historic?`<div><span class="key archived"></span>2016 sampling point</div>`:
     `<div><span class="key warn"></span>Retest needed</div><div><span class="key ok"></span>Returned to service</div>`
   $('.more').innerHTML=i('layers')+(historic?'2016 points':'Layers')+i('down',15)
@@ -77,6 +91,22 @@ function refresh(camera='stay',focus=false){
   if(f){
     card.innerHTML=inspector(f,taskFor(f),record)
     card.scrollTop=0
+    const input=$('.sample-search input',card)
+    if(input){
+      input.oninput=()=>{
+        const term=input.value.trim().toLowerCase()
+        let shown=0
+        for(const row of $$('.choice',card)){
+          const words=[$('b',row).textContent,$('code',row).textContent].join(' ')
+          row.parentElement.hidden=!words.toLowerCase().includes(term)
+          if(!row.parentElement.hidden)shown++
+        }
+        $('.no-match',card).hidden=shown>0
+      }
+      input.onkeydown=e=>{
+        if(e.key==='Escape'){e.preventDefault();input.value='';input.oninput()}
+      }
+    }
     card.classList.toggle('has-step',!!$('#step'))
     if(!reduced() && focus)card.animate([{opacity:.55,transform:'translateY(7px)'},{opacity:1,transform:'none'}],{duration:245,easing:'ease-out'})
     if(focus){
@@ -86,6 +116,8 @@ function refresh(camera='stay',focus=false){
     }
   }
   plan.render(floor,historic,f,status,camera)
+  const directoryButton=$('.directory')
+  if(directoryButton)directoryButton.title='Fountains · Floor '+floor
 }
 function select(item,focus=true) {
   if(!item)return
@@ -121,28 +153,35 @@ function attach(sample,button){
   }
   save('attach',sample)
 }
-function download() {
-  const csv=exportRecord(taskFor(f))
+// The mobile sheet has no spare margin for a floating toast. Reuse its
+// small type label so the source link and replay button remain visible.
+let receiptTimer
+function receipt(message) {
+  const title=plan&&!card?.hidden&&$('.title span',card)
+  if(!narrow()||!title)return toast(message)
+  clearTimeout(receiptTimer)
+  title.classList.add('receipt')
+  title.innerHTML=i('check',16)+esc(message)
+  receiptTimer=setTimeout(()=>{
+    title.classList.remove('receipt')
+    title.innerHTML=i('drop',17)+' Drinking fountain'
+  },3500)
+}
+function download(batch=false) {
+  const confirmed=tasks.filter(t=>t.confirmed)
+  const csv=batch?exportRecords(confirmed):exportRecord(taskFor(f))
   const url=URL.createObjectURL(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}))
   const a=document.createElement('a')
   a.href=url
-  a.download='Retest-'+f.id+'.csv'
+  a.download=batch?'Retest-Longfellow-confirmed.csv':'Retest-'+f.id+'.csv'
   document.body.append(a)
   a.click()
   a.remove()
   setTimeout(()=>URL.revokeObjectURL(url),20000)
-  toast('CSV prepared · 3 samples and district status')
+  if(batch)dialog.close()
+  receipt('CSV prepared · '+(batch?confirmed.length*3:3)+' samples')
 }
 
-function showTasks(){
-  modal('Retest tasks',`<p>Longfellow Elementary · Saved only in this browser.</p>${tasks.length?
-    `<div class="stack tasks">${tasks.map(task=>{
-      const x=findFixture(task.fixture)
-      return btn('point:'+x.id,`<div><b>${x.name} · ${x.id}</b><p>${task.confirmed?'Confirmed · Returned to service':task.sample?'Review attached sample':'Awaiting retest sample'}</p></div>${i('right')}`,'','task')
-    }).join('')}</div>
-    ${btn('reset-task:'+(taskFor(room9)?room9.id:tasks[0].fixture),'Replay '+(taskFor(room9)?room9.name:tasks[0].room)+' from October','','link')}`:
-    `<div class="empty">${i('tasks',32)}<h3>No saved tasks yet</h3><p>Start with the October result in Room 9.</p></div>${btn('point:'+room9.id,'Open Room 9 '+i('arrow'),'','primary')}`}`)
-}
 function resetDialog(item){
   modal('Replay '+item.name+'?',`<p>This clears only the local demo task for ${item.id}. You can repeat the October 2024 review. Published records stay unchanged.</p>
     ${btn('reset-now:'+item.id,i('reset')+'Restart demo for '+item.name,'','primary')}${btn('dismiss','Cancel','','subtle')}`)
@@ -185,6 +224,7 @@ function guide(){
     <li>Review the 23 ppb result and create a retest task for <b>LFES-028-CDF</b>.</li>
     <li>Try Room 16. The result is below 1 ppb, but the ID belongs to another fountain.</li>
     <li>Choose Room 9. Verify the source row ending in <b>006DW</b>, confirm, then export the CSV.</li></ol>
+    <p>Use Tasks to check all four follow-ups or export the records you confirmed together. Drag the floor switch or press the arrow keys to change floors.</p>
     <p>Drag to rotate. Pinch or scroll to zoom. Use two fingers to pan. Shift + drag pans. On the focused plan, arrows rotate, Shift + arrows pan, + and − zoom, and Home resets the view. Layers opens the 2016 archive and local plan uploads.</p>
     ${btn('point:'+room9.id,(taskFor(room9)?'Return to':'Open')+' Room 9 '+i('arrow'),'','primary')}
     ${taskFor(room9)?btn('reset-task:'+room9.id,'Restart Room 9','','subtle'):''}`)
@@ -197,6 +237,7 @@ function navigate(dest){
 }
 async function route(){
   const id=++loading
+  hideToast()
   if(dialog.open)dialog.close()
   plan?.dispose();plan=null;map?.dispose();map=null
   window.scrollTo(0,0)
@@ -225,7 +266,8 @@ document.addEventListener('click',async event=>{
     case 'dismiss':dialog.close();break
     case 'about':view==='map'?sourcesPanel():about();break
     case 'guide':guide();break
-    case 'tasks':showTasks();break
+    case 'tasks':showQueue(taskFor);break
+    case 'batch':download(true);break
     case 'sources':sourcesPanel();break
     case 'plan':case 'map':navigate(action);break
     case 'retry':route();break
@@ -245,16 +287,20 @@ document.addEventListener('click',async event=>{
     case 'labels':dialog.close();plan.labels=!plan.labels;plan.draw();break
     case 'close-card':f=null;refresh('home');moveFocus($('.directory'));break
     case 'copy':
-      try{await navigator.clipboard.writeText(f.id);toast('Fixture ID copied')}
+      try{await navigator.clipboard.writeText(f.id);receipt('Fixture ID copied')}
       catch{toast('Fixture ID · '+f.id)}break
     case 'location':locationDetail(f);break
-    case 'test':testDetail(f,value);break
+    case 'clear-sample':{
+      const input=$('.sample-search input',card)
+      input.value='';input.oninput();input.focus()
+    }break
+    case 'bar':case 'test':testDetail(f,value);break
     case 'evidence':evidence(f);break
     case 'create':save('create');break
     case 'attach':attach(value,button);break
     case 'detach':save('detach');break
     case 'resume':case 'record':record=action==='record';refresh('stay',true);break
-    case 'confirm':if(save('confirm',value))toast('Sample confirmed · Record ready');break
+    case 'confirm':if(save('confirm',value))receipt('Sample confirmed · Record ready');break
     case 'export':download();break
     case 'reset-task':resetDialog(value?findFixture(value):f);break
     case 'reset-now':
@@ -270,7 +316,10 @@ $('#skip').onclick=()=>view==='map'?moveFocus($('#search'),true):f?moveFocus($('
 window.addEventListener('hashchange',route)
 window.addEventListener('storage',e=>{
   if(e.key===taskKey||e.key===null){
-    try{tasks=loadTasks(localStorage);refresh()}catch{toast('Could not refresh tasks.')}
+    try{
+      tasks=loadTasks(localStorage);refresh()
+      if(dialog.open && dialog.classList.contains('task-panel'))showQueue(taskFor,Number($('.tabs').dataset.active))
+    }catch{toast('Could not refresh tasks.')}
   }
 })
 route()

@@ -1,6 +1,8 @@
-# Retest
+# Retest · Follow-up edition
 
-[Try Room 9 as a guest](https://sevet-apps.github.io/retest/) · [Open the Pasco school map](https://sevet-apps.github.io/retest/#map) · [Check the district record](https://resources.finalsite.net/images/v1743805356/psd1org/ewg4vovascxdtj9yacpt/LONGFELLOW_ES-2024-LISDW-ACTION-PLAN.pdf#page=4)
+This independent Git fork continues the [contest snapshot](https://github.com/sevet-apps/retest/tree/blind-spot-2026) from [commit 17662a5](https://github.com/sevet-apps/retest/commit/17662a5955a62a03aee3a36fbaed447439ea933b). Its full history is retained. The [original public site](https://sevet-apps.github.io/retest/) still runs the frozen submission. The changes here are an independent follow-up. This repository is hosted separately under the same owner.
+
+[Try Room 9 as a guest](https://sevet-apps.github.io/retest-next/) · [Open the Pasco school map](https://sevet-apps.github.io/retest-next/#map) · [Check the district record](https://resources.finalsite.net/images/v1743805356/psd1org/ewg4vovascxdtj9yacpt/LONGFELLOW_ES-2024-LISDW-ACTION-PLAN.pdf#page=4)
 
 **A drinking fountain tested at 4 ppb of lead. After replacement it tested at 23 ppb.** A January retest was below 1 ppb. So was the sample from a different classroom. Which result belongs in this fixture’s record?
 
@@ -16,6 +18,14 @@ Retest is a historical, browser-based demonstration built for the [Blind Spot Ha
 6. Use **Replay October 2024** or the question-mark guide to repeat the case. Each browser has its own tasks. No account is needed.
 
 Drag to orbit, Shift-drag to pan and scroll to zoom. On touch screens use a two-finger pan or pinch. Focus the plan for arrows, Shift + arrows, plus, minus and Home. **Fountains** also lists markers that coincide at low zoom. **Layers** switches between the 2016 survey and the recent rooms.
+
+## New in this fork
+
+- Press the moon or sun in the header to change the light. The transition starts at the pointer or the control center. Browsers without View Transitions and people who prefer reduced motion get an instant change. The map and model relight in place, including the school windows. The browser remembers the theme.
+- Drag the near edge of the plan to rotate. Switch floors by dragging the highlighted segment, clicking a label or pressing Left or Right. The chart bars open the source details for the selected date.
+- Open **Tasks** for all four classroom follow-ups. To do includes cases without a saved task. Done lists confirmed matches only. Select a room to start or resume it and export the completed records together.
+- Search the January sample picker by room or sample ID. Room 16 and Room 9 have the same January reading. Search only narrows the options. The separately verified ID table determines whether a result can be attached.
+- Task, last-room and IndexedDB keys are separate from the original application. Neither deployment sends tasks or plan images to a server. Both deployments share a GitHub Pages origin. Separate browser keys prevent accidental overwrites, without providing a security boundary between the sites.
 
 ## Which sample belongs to Room 9?
 
@@ -57,12 +67,14 @@ Static HTML, CSS and JavaScript modules. From this directory serve the files wit
 - With Playwright and Chrome already available, `node tools/browser-check.cjs` checks nine viewport sizes and runs the full guest path at 390 and 1440 pixels. Pass the public site URL as its first argument to run both guest paths there. Tests write local evidence under `browser-output/`, using a generated test image for manual pinning.
 - [Reviewed fixture data](data/fixtures.js), [source URLs](data/sources.js), [matching rules](workflow.js), [floor geometry](blueprint.js) and [renderer](model.js) are separate so a reviewer can trace each decision.
 
+Use `node tools/interaction-check.cjs http://127.0.0.1:8123/` for the lighting, drag, motion, search, progress and multi-record export checks.
+
 [Read the browser verification notes](VERIFICATION.md).
 
 ## Attribution and contest scope
 
-The repository and application were created during the December 12–13, 2026 contest window. No pre-existing application code, template, third-party 3D model or map renderer was reused. The renderer, model, fountain SVG and interface icons were made for this entry. Public records and geographic data are credited above. The locally hosted [Inter typeface](https://rsms.me/inter/) is supplied under the [SIL Open Font License](assets/OFL.txt). Python, PyMuPDF, Node, Chrome and Playwright were development and testing tools. The pre-existing SOL design workflow guided design review and QA. The video-shotcraft planning guide informed the storyboard. Neither is bundled with the site.
+The original repository and application were created during the December 12–13, 2026 contest window. The original renderer, school model, map, fountain SVG, icons, matching data and guest workflow were made for that entry. This edition reuses those files and credits the original code above. Motion studies included [React Bits Rubber Segment](https://reactbits.dev/micro/rubber-segment) and [Status Mark](https://reactbits.dev/micro/status-mark). All animations here use our own JavaScript and CSS. No React Bits implementation, third-party 3D model or animation package was imported. Public records and geographic data are credited above. The locally hosted [Inter typeface](https://rsms.me/inter/) is supplied under the [SIL Open Font License](assets/OFL.txt). Python, PyMuPDF, Node, Chrome and Playwright were development and testing tools. The pre-existing SOL design workflow guided design review and QA. The video-shotcraft planning guide informed the storyboard. Neither is bundled with the site.
 
 Astra 6.3 was not used. We used OpenAI Codex (GPT-6) for source research and cross-checking, interface design, code, the 3D model and illustrations, browser testing, and drafting the submission and narration. Independent Codex reviewers checked the design and guest workflow.
 
-The competition snapshot is identified by the `blind-spot-2026` tag. Subsequent work belongs in a separate fork.
+The original competition snapshot is identified by the `blind-spot-2026` tag in the upstream repository. Changes in this fork are separate from that tag.

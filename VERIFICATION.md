@@ -1,4 +1,14 @@
-# Verification notes
+# Follow-up verification
+
+The [independent follow-up edition](https://sevet-apps.github.io/retest-next/) retains the earlier guest path. Chrome 157 tests covered nine local viewport widths, with the full interaction check at 320, 390 and 1440 pixels. These checks include keyboard mode, simulated touch and reduced motion. A simulated unavailable city response left 30 mapped schools visible.
+
+- The same rightward mouse gesture that previously moved the near Room 16 marker left moved it right after the orbit correction. Reversing the gesture restored the starting point.
+- Floor selection works by drag, arrow keys and click. The day and night button keeps focus, the preference survives reload, and changing the map lighting keeps the school search.
+- The initial queue contains four follow-ups. A zero-result filter has a recovery action. The January search finds room labels and ID fragments. A mismatched sample cannot be confirmed.
+- The batch CSV has one header. A confirmed task plus an open task produces three data rows. Two confirmed tasks produce six data rows. Less-than signs are preserved.
+- Five Node tests cover the original data and task checks plus the batch export guard. Use `node --test`, `node tools/browser-check.cjs http://127.0.0.1:8123/` and `node tools/interaction-check.cjs http://127.0.0.1:8123/` with the local server from the README.
+
+## Original release notes
 
 Checked December 13, 2026 on the [public guest site](https://sevet-apps.github.io/retest/) using fresh Chrome 157 browser contexts. Source and data files deployed from commit `6b9907f`. The final competition commit adds documentation.
 

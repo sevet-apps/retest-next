@@ -1,4 +1,6 @@
 const d={
+ sun:'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42',
+ moon:'M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z',
  map:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16',
  cube:'M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5M12 12v10',
  tasks:'M9 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3M9 3h6v4H9zM8 14l3 3 5-6',
@@ -24,4 +26,4 @@ const d={
  edit:'M4 20l5-1L21 7l-4-4L5 15zM14 6l4 4'
 }
 export const icon=(name,size=18)=>`<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d[name]}"/></svg>`
-export const logo=`<svg class="logo" viewBox="0 0 36 40" width="33" height="37" fill="none" aria-hidden="true"><path d="M17.9 1C13.5 7.7 2.4 16.3 2.4 24.3A15.6 15.6 0 0 0 33.6 24.3C33.6 16.3 22.6 7.7 17.9 1Z" fill="#1856F5"/><path d="M5 28C11.5 30 16.2 27.5 17 21Q16 31.7 7.2 33.7Z" fill="#2361fc"/><path d="M2.4 25.8C12 28.7 16 15 26.4 17.3q3.7.7 6.9 4.7c-10-4.9-14.4 9.3-25.8 7.8L2 28.5z" fill="#fff"/><path d="M2.8 22.4c8.9 1.6 13-9 23-8.1-9-5.8-20.1.9-23 8.1Z" fill="#4ab7ff"/></svg>`
+export const logo=`<svg class="logo" viewBox="0 0 36 40" width="33" height="37" fill="none" aria-hidden="true"><path d="M17.9 1C13.5 7.7 2.4 16.3 2.4 24.3A15.6 15.6 0 0 0 33.6 24.3C33.6 16.3 22.6 7.7 17.9 1Z" fill="#f96819"/><path d="M5 28C11.5 30 16.2 27.5 17 21Q16 31.7 7.2 33.7Z" fill="#e25b17"/><path d="M2.4 25.8C12 28.7 16 15 26.4 17.3q3.7.7 6.9 4.7c-10-4.9-14.4 9.3-25.8 7.8L2 28.5z" fill="#fff"/><path d="M2.8 22.4c8.9 1.6 13-9 23-8.1-9-5.8-20.1.9-23 8.1Z" fill="#ffb36b"/></svg>`
