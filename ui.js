@@ -45,6 +45,12 @@ export function moveFocus(el,scroll=false) {
 export function gestures(el, {drag,zoom,stop,rotate}) {
   const pointers=new Map()
   let previous, distance, center, moved=0
+  // Shift is part of the pan gesture. It can otherwise switch the browser's
+  // focus-visible heuristic to keyboard mode until the viewport loses focus.
+  el.addEventListener('keydown',e=>{
+    if(!['Shift','Control','Alt','Meta'].includes(e.key))el.classList.remove('pointer-focus')
+  })
+  el.addEventListener('blur',()=>el.classList.remove('pointer-focus'))
   const gap=()=>{
     const [a,b]=[...pointers.values()]
     return Math.hypot(a.x-b.x,a.y-b.y)
@@ -56,6 +62,7 @@ export function gestures(el, {drag,zoom,stop,rotate}) {
   el.oncontextmenu=e=>e.preventDefault()
   el.onpointerdown=e=>{
     if(e.target.closest('button,a,input') && e.pointerType!=='touch'){moved=0;return}
+    el.classList.add('pointer-focus')
     stop()
     if(!pointers.size)moved=0
     pointers.set(e.pointerId,point(e))

@@ -25,6 +25,29 @@ async function check(browser,width,height){
   const queue=dialog.locator('.queue')
   const shot=n=>page.screenshot({path:path.join(out,width+'-'+n+'.png')})
   const settle=async()=>{if(!reduced)await wait(475)}
+  const checkPanFocus=async(selector)=>{
+    const surface=page.locator(selector)
+    const box=await surface.boundingBox()
+    const x=box.x+box.width*.42,y=box.y+box.height*.72
+    const ring=()=>surface.evaluate(el=>getComputedStyle(el).outlineStyle)
+    await surface.focus()
+    await page.keyboard.press('ArrowRight')
+    assert.equal(await ring(),'solid')
+    await page.keyboard.down('Shift')
+    await page.mouse.move(x,y)
+    await page.mouse.down()
+    await page.mouse.move(x+52,y-20,{steps:6})
+    assert.equal(await ring(),'none')
+    await page.mouse.up()
+    await page.keyboard.up('Shift')
+    await page.keyboard.press('Shift')
+    assert.equal(await ring(),'none')
+    await page.keyboard.press('ArrowLeft')
+    assert.equal(await ring(),'solid')
+    await page.keyboard.press('Home')
+    if(!reduced)await wait(625)
+    pass(selector+' pan hides the outline, keyboard navigation restores it')
+  }
   const press=async (target,key='Enter')=>{await target.focus();await page.keyboard.press(key)}
   const drag=async(a,b)=>{
     const start=await a.boundingBox(),end=await b.boundingBox()
@@ -77,6 +100,7 @@ async function check(browser,width,height){
     await page.reload()
     await group.waitFor()
     assert.equal(await by('theme').getAttribute('aria-pressed'),'true')
+    if(!touch)await checkPanFocus('.world')
     pass('Keyboard night mode, wave or instant reduced motion, persisted preference and chart evidence')
     await drag(by('floor:1'),by('floor:2'))
     assert.equal(await page.locator('#fixture-title').innerText(),'Room 23')
@@ -163,6 +187,7 @@ async function check(browser,width,height){
     await csv(2)
     pass('Batch excludes open tasks and includes two independently verified fixtures after confirmation')
     await click('map')
+    if(!touch)await checkPanFocus('.geo')
     await page.locator('#search').fill('Longfellow')
     await click('school:8')
     await wait(700)
