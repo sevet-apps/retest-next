@@ -69,7 +69,7 @@ export function inspector(f,task,record=false) {
     <div class="hero"><h2 tabindex="-1" id="fixture-title" class="${f.name.length>9?'compact':''}">${f.name}</h2>
       ${btn('copy','<code>'+f.id+i('copy',14)+'</code>','Copy fixture ID '+f.id,'copy')}
       ${step?'':'<div class="mobile-reading">'+esc(rows.at(-1).ppb)+' ppb</div>'}<div class="status ${old?'neutral':returned?'good':''}">${i(old?'time':returned?'check':'alert',15)} ${label}</div>
-      <img src="assets/fountain.svg" alt="" width="145" height="145">
+      <img src="assets/fountain.webp" alt="" width="145" height="145">
     </div>
     ${btn('location',i('locate',16)+(old?'2016 point · Figure 1':'Room only · Placement unverified')+i('info',15),'','precise')}
     ${step?'':action}<hr>

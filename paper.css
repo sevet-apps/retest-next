@@ -55,8 +55,9 @@ aside,dialog{background:var(--panel);box-shadow:var(--shadow);border:1px solid v
 .toolbar{border-radius:17px}
 .toolbar button{border-radius:12px}
 .more{border-radius:14px}
-.hero img{filter:saturate(.6) sepia(.13);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
-.hero:hover img{transform:translateY(-3px) rotate(1.5deg)}
+.hero img{filter:drop-shadow(0 6px 6px #502d111a);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+:root[data-theme=night] .hero img{filter:drop-shadow(0 6px 6px #0004)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.hero:hover img{transform:translateY(-3px) scale(1.025)}}
 .status,.highlight{color:var(--caution);background:var(--chip)}
 .status.good{color:var(--pass);background:var(--pass-bg)}
 .status.neutral{color:var(--muted);background:var(--hover)}
@@ -219,3 +220,7 @@ dialog::backdrop{background:var(--backdrop)}
 }
 .title .receipt,.title .receipt svg{color:var(--pass)}
 @media(max-width:365px){.title .receipt{font-size:12px;gap:4px}}
+/* Keep the water arc between the title actions and the location note. */
+@media(max-width:800px),(max-height:970px){
+ .hero img{top:3px;height:calc(100% + 6px)}
+}
