@@ -64,7 +64,8 @@ export function inspector(f,task,record=false) {
   const action=old||!f.needsTask?'':done?btn('export',i('download')+'Export record','','primary early'):
     task?btn('resume',i('tasks')+'Resume task','','primary early'):btn('create',i('plus')+'Create retest task','','primary early')
   const source=old?pdf('archive',5,'Figure 1 · PDF p. 5'):btn('evidence',i('doc',16)+'Longfellow Action Plan, p. '+f.page+i('right',14),'','link')
-  return `<div class="title"><span aria-live="polite" aria-atomic="true">${i('drop',17)} Drinking fountain</span>${btn('close-card',i('x',20),'Close fixture')}</div>
+  const trace=f.needsTask&&!task?.sample?btn('trace',i('route',16)+'Trace samples','','trace-open'):''
+  return `<div class="title"><span aria-live="polite" aria-atomic="true">${i('drop',17)} Drinking fountain</span>${trace}${btn('close-card',i('x',20),'Close fixture')}</div>
     <div class="hero"><h2 tabindex="-1" id="fixture-title" class="${f.name.length>9?'compact':''}">${f.name}</h2>
       ${btn('copy','<code>'+f.id+i('copy',14)+'</code>','Copy fixture ID '+f.id,'copy')}
       ${step?'':'<div class="mobile-reading">'+esc(rows.at(-1).ppb)+' ppb</div>'}<div class="status ${old?'neutral':returned?'good':''}">${i(old?'time':returned?'check':'alert',15)} ${label}</div>

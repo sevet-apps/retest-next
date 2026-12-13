@@ -1,0 +1,101 @@
+.title .trace-open{width:auto;height:44px;white-space:nowrap;flex-shrink:0;gap:6px;margin:0 8px 0 auto;color:var(--accent-text);background:var(--hover);padding:0 12px;border-radius:10px;font-size:12px;font-weight:600}
+.trace-open:hover{box-shadow:inset 0 0 0 1px var(--accent)}
+.trace-open:hover path{stroke-dasharray:48;animation:draw-link .55s ease-out}
+dialog.trace{width:min(640px,calc(100vw - 24px));max-height:94dvh}
+.trace .modal-head{padding-bottom:4px}
+.trace .modal-head h2{font-size:clamp(20px,4vw,25px)}
+.trace .trace-info{margin-bottom:20px}
+.trace-lab{background:var(--base);border-radius:18px;border:1px solid var(--line);overflow:hidden;position:relative}
+.tube-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:12px 12px 0}
+.tube{border:1px solid var(--rule);background:var(--panel);padding:11px 8px;gap:12px;justify-content:center;text-align:left;border-radius:12px;box-shadow:var(--shade);transition:box-shadow .3s,color .2s}
+.tube[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent);color:var(--ink)}
+.tube>svg{transition:transform .35s cubic-bezier(.16,.76,.35,1.3)}
+.tube:hover>svg{transform:rotate(-8deg) translateY(-2px)}
+.tube code{font:12px/1.45 Consolas,monospace;color:var(--muted)}
+.tube code b{color:var(--ink);font-weight:730;font-size:14px}
+.tube strong{display:block;font-size:23px;line-height:1.2;letter-spacing:-.04em}
+.tube small{font-weight:500;letter-spacing:-.01em;font-size:13px;color:var(--muted)}
+.trace-stage{height:clamp(200px,33dvh,315px);position:relative;isolation:isolate}
+.trace-stage canvas{mask-image:linear-gradient(transparent,#000 17%,#000 85%,transparent)}
+.thread{position:absolute;width:100%;height:100%;fill:none;stroke-linecap:round;inset:0}
+.trace-stage small{position:absolute;left:13px;bottom:9px;color:var(--muted);font-size:11px;background:var(--mist);padding:2px 6px;border-radius:6px}
+.room-pin{display:flex;align-items:center;gap:5px;position:absolute;transform:translate(-50%,-100%);background:var(--switch);color:var(--switch-ink);padding:7px 12px;font-size:13px;font-weight:650;border-radius:10px;box-shadow:var(--shade);white-space:nowrap}
+.room-pin:after{content:'';position:absolute;width:9px;height:9px;background:inherit;left:calc(50% - 5px);bottom:-3px;transform:rotate(45deg)}
+.trace-stage:not(.picked) :is(.thread,.room-pin){display:none}
+.verdict{display:flex;align-items:center;gap:12px;background:var(--hover);padding:14px 16px;border-radius:14px;margin-top:16px}
+.verdict>svg{flex:none;padding:6px;width:32px;height:32px;border:1px solid currentColor;border-radius:100%}
+.verdict.no{color:var(--danger);background:var(--danger-bg)}
+.verdict.yes{color:var(--pass);background:var(--pass-bg)}
+.verdict b{font-size:15px;font-weight:630}
+.trace .verdict p{font-size:13px;color:var(--ink)}
+.trace .verdict .link{margin:0 0 0 auto;align-self:center;color:inherit}
+.trace-footer{display:flex;align-items:center;justify-content:space-between;margin-top:18px;gap:12px}
+.trace-footer .link{margin:0;align-self:center}
+.trace-footer :is(.primary,.subtle){margin:0;padding:0 16px;min-height:44px;height:44px}
+@keyframes draw-link{from{stroke-dashoffset:48}to{stroke-dashoffset:0}}
+@media(max-width:555px){
+ .trace .modal-body{padding:0 15px 16px}
+ .trace .modal-head{padding:14px 14px 5px 16px}
+ .trace .trace-info{line-height:1.45;margin-bottom:12px}
+ .tube-options{gap:8px;padding:9px 9px 0}
+ .tube{gap:5px;padding:8px 4px;justify-content:center}
+ .tube code{font-size:10px;line-height:1.1;display:block}
+ .tube code b{display:block;margin:2px 0}
+ .tube>svg{width:24px;height:40px}
+ .tube strong{font-size:17px}
+ .tube small{font-size:11px}
+ .trace-stage{height:clamp(160px,28dvh,255px)}
+ .verdict{margin-top:11px;gap:7px 10px;padding:12px;display:grid;grid-template-columns:30px 1fr}
+ .trace .verdict .link{grid-column:2;margin:0;min-height:23px;font-size:12px}
+ .trace-footer{margin:11px 0 0;flex-direction:column;gap:9px}
+ .trace-footer span{display:block;width:100%}
+ .trace-footer .link{font-size:12px}
+
+}
+@media(max-width:365px){.title span{font-size:12px;gap:4px}.tube>svg{width:19px}}
+.trace .modal-head h2{text-wrap:balance}
+.trace-lab canvas{pointer-events:none}
+@media(max-width:555px){.outcome .verdict{min-height:96px}.trace .verdict .link{min-height:28px}}
+.title .trace-open:hover{background:var(--active)}
+.school-page .title [data-action=close-card]{width:44px;height:44px;flex-shrink:0}
+.title{margin:-7px -7px -7px 0}
+.title span{white-space:nowrap}
+aside{container-type:inline-size}
+@container(max-width:335px){.title .trace-open{padding-inline:7px;font-size:11.5px}.title span{font-size:12px;gap:4px}}
+@container(max-width:315px){.title .trace-open svg{display:none}}
+.title:has(.receipt) .trace-open{display:none}
+.trace-stage small{font-weight:550;padding:4px 7px}
+@media(max-width:555px){
+ .trace .tube code b{font-size:15px;line-height:1.22}
+ .room-pin{font-size:11px;padding:7px 9px}
+}
+@media(max-width:375px){
+ .title .trace-open{font-size:11.5px;gap:4px;padding-inline:7px}
+ .title span{gap:4px;font-size:12px}
+}
+@media(max-width:350px){.title .trace-open svg{display:none}.title .trace-open{padding:0 7px}.title span{letter-spacing:-.04em}}
+.trace .modal-head button{width:44px;height:44px}
+.trace .trace-info{font-size:14px;text-wrap:pretty}
+.trace-footer .primary{white-space:nowrap}
+.trace .trace-stage{overflow:hidden}
+.trace .trace-stage canvas{inset:0}
+.trace .thread path{stroke-dasharray:1}
+.trace .verdict .link{white-space:nowrap}
+.trace .tube{min-width:0}
+.trace .tube code{white-space:nowrap}
+.trace .tube small{vertical-align:baseline}
+@media(max-width:400px){
+ .trace .trace-info{font-size:12px}
+ .trace .modal-head h2{font-size:18px}
+ .trace .primary{font-size:13px;padding:0 9px}
+}
+@media(max-height:670px){
+ .trace .trace-stage{height:clamp(107px,23dvh,154px)}
+ .trace .modal-head{padding-top:8px;padding-bottom:3px}
+ .trace .trace-info{margin-bottom:7px}
+ .trace .trace-footer{gap:4px;margin-top:6px}
+ .trace .verdict{margin-top:7px;padding:8px 10px;gap:3px 8px;min-height:0}
+ .trace .trace-stage small{bottom:1px;left:5px;font-size:10px}
+ .trace .modal-body{padding-bottom:10px}
+}
+@media(prefers-reduced-motion:reduce){.trace-open:hover path,.tube>svg{animation:none;transition:none;transform:none}}

@@ -30,7 +30,12 @@ export function updateTask(storage,id,action,sample) {
   const list = loadTasks(storage)
   let task = list.find(t => t.fixture === id)
   const now = new Date().toISOString()
-  if (action === 'create' && !task) {
+  if (action === 'create-with-sample' && !task) {
+    // A trace preview is read-only. Validate before persisting either part.
+    const match=compare(id,sample)
+    if (!match.row) throw Error(match.error)
+    list.push({fixture:f.id,room:f.name,created:now,sample:match.row.sample})
+  } else if (action === 'create' && !task) {
     task = {fixture:f.id,room:f.name,created:now}
     list.push(task)
   } else if (action === 'reset') {

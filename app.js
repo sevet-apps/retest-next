@@ -4,6 +4,7 @@ import {room9,fixtures,archive,findFixture} from './data/fixtures.js'
 import {inspector,locationDetail,evidence,testDetail} from './inspector.js'
 import {loadTasks,updateTask,compare,exportRecord,exportRecords,taskKey} from './workflow.js'
 import {$,$$,btn,link,pdf,modal,dialog,esc,moveFocus,narrow,toast,hideToast,reduced} from './ui.js'
+import {traceSamples} from './trace.js'
 import {SchoolPlan} from './plan.js'
 import {showQueue} from './tasks.js'
 import {bindAppearance,segment,markSegment} from './motion.js'
@@ -224,12 +225,23 @@ function guide(){
     <li>Review the 23 ppb result and create a retest task for <b>LFES-028-CDF</b>.</li>
     <li>Try Room 16. The result is below 1 ppb, but the ID belongs to another fountain.</li>
     <li>Choose Room 9. Verify the source row ending in <b>006DW</b>, confirm, then export the CSV.</li></ol>
+    <p>Trace samples compares two January sample IDs on the plan. Choosing one only previews the match. Follow the link to check the original document.</p>
     <p>Use Tasks to check all four follow-ups or export the records you confirmed together. Drag the floor switch or press the arrow keys to change floors.</p>
     <p>Drag to rotate. Pinch or scroll to zoom. Use two fingers to pan. Shift + drag pans. On the focused plan, arrows rotate, Shift + arrows pan, + and − zoom, and Home resets the view. Layers opens the 2016 archive and local plan uploads.</p>
     ${btn('point:'+room9.id,(taskFor(room9)?'Return to':'Open')+' Room 9 '+i('arrow'),'','primary')}
     ${taskFor(room9)?btn('reset-task:'+room9.id,'Restart Room 9','','subtle'):''}`)
 }
 
+function openTrace(){
+  const target=f
+  traceSamples(target,taskFor(f),sample=>{
+    if(f!==target)return
+    const task=taskFor(target)
+    dialog.close()
+    if(task?.sample){record=false;refresh('stay',true)}
+    else save(task?'attach':'create-with-sample',sample)
+  })
+}
 function navigate(dest){
   if(location.hash!=='#'+dest) location.hash=dest
   else if(view!==dest)route()
@@ -241,10 +253,13 @@ async function route(){
   if(dialog.open)dialog.close()
   plan?.dispose();plan=null;map?.dispose();map=null
   window.scrollTo(0,0)
+  const trace=location.hash==='#trace'
+  if(trace){f=room9;historic=false;floor=1;record=false}
   view=location.hash==='#map'?'map':'plan'
   header()
   if(view==='plan'){
     school()
+    if(trace)openTrace()
     if(focusAfterMap)moveFocus($('#step')||$('#fixture-title'))
     focusAfterMap=false
     return
@@ -296,6 +311,7 @@ document.addEventListener('click',async event=>{
     }break
     case 'bar':case 'test':testDetail(f,value);break
     case 'evidence':evidence(f);break
+    case 'trace':openTrace();break
     case 'create':save('create');break
     case 'attach':attach(value,button);break
     case 'detach':save('detach');break
